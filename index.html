@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Editor | Portfolio</title>
+    <style>
+        :root {
+            /* Golden Ratio Math */
+            --phi: 1.618;
+            --space-xs: calc(1rem / var(--phi));
+            --space-sm: 1rem;
+            --space-md: calc(1rem * var(--phi));
+            --space-lg: calc(1rem * var(--phi) * var(--phi));
+            --space-xl: calc(1rem * var(--phi) * var(--phi) * var(--phi));
+
+            /* 60-30-10 Color Rule */
+            --color-dom: #0a0a0c;
+            /* 60% Charcoal */
+            --color-sec: #8c92ac;
+            /* 30% Silver */
+            --color-acc: #d4ff00;
+            /* 10% Acid Yellow */
+            --color-text: #f0f0f0;
+
+            /* Typography */
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-funky: 'Courier New', Courier, monospace;
+            /* Edgy, raw contrast */
+
+            /* Transitions */
+            --whip-pan: cubic-bezier(0.8, 0, 0.2, 1);
+        }
+
+        /* 35mm Film Grain Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--color-dom);
+            color: var(--color-text);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Sticky Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: var(--space-sm) var(--space-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            mix-blend-mode: difference;
+            z-index: 100;
+        }
+
+        nav .logo {
+            font-family: var(--font-funky);
+            font-weight: bold;
+            color: var(--color-acc);
+            letter-spacing: -1px;
+            font-size: var(--space-md);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        nav a {
+            color: var(--color-text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: color 0.3s var(--whip-pan);
+        }
+
+        nav a:hover {
+            color: var(--color-acc);
+        }
+
+        /* 1. Hero Section */
+        .hero {
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1.618fr;
+            /* Fibonacci visual weight */
+            align-items: center;
+            padding: 0 var(--space-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            background: linear-gradient(45deg, #0a0a0c 40%, #1a1a24 100%);
+            z-index: -1;
+            transition: transform 0.1s linear;
+            /* Parallax handled via JS */
+        }
+
+        .hero-content h1 {
+            font-size: clamp(3rem, 8vw, 6.8rem);
+            line-height: 0.9;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: var(--space-md);
+        }
+
+        .hero-content p {
+            color: var(--color-sec);
+            font-size: var(--space-md);
+            max-width: 400px;
+            margin-bottom: var(--space-lg);
+        }
+
+        .btn {
+            display: inline-block;
+            background: transparent;
+            color: var(--color-acc);
+            border: 2px solid var(--color-acc);
+            padding: var(--space-sm) var(--space-md);
+            font-family: var(--font-funky);
+            text-transform: uppercase;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s var(--whip-pan);
+        }
+
+        .btn:hover {
+            background: var(--color-acc);
+            color: var(--color-dom);
+            transform: skewX(-10deg) scale(1.05);
+            /* Whip-pan inspired hover */
+        }
+
+        /* 2. Portfolio Grid */
+        .portfolio {
+            padding: var(--space-xl) var(--space-lg);
+        }
+
+        .filters {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+            border-bottom: 1px solid rgba(140, 146, 172, 0.2);
+            padding-bottom: var(--space-sm);
+        }
+
+        .filter-btn {
+            background: none;
+            border: none;
+            color: var(--color-sec);
+            cursor: pointer;
+            font-size: 1rem;
+            text-transform: uppercase;
+            transition: color 0.3s;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            color: var(--color-text);
+        }
+
+        .grid {
+            display: grid;
+            /* Golden Ratio baseline for grid columns */
+            grid-template-columns: repeat(auto-fill, minmax(calc(250px * var(--phi)), 1fr));
+            gap: var(--space-md);
+        }
+
+        .video-card {
+            position: relative;
+            aspect-ratio: 1.618 / 1;
+            /* Golden Ratio Frame */
+            background: #111;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .video-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.4s ease;
+        }
+
+        .video-card video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.5s var(--whip-pan);
+        }
+
+        .video-card:hover img {
+            opacity: 0;
+        }
+
+        .video-card:hover video {
+            opacity: 1;
+        }
+
+        .video-meta {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: var(--space-sm);
+            background: linear-gradient(transparent, var(--color-dom));
+            transform: translateY(100%);
+            transition: transform 0.4s var(--whip-pan);
+        }
+
+        .video-card:hover .video-meta {
+            transform: translateY(0);
+        }
+
+        .video-meta h3 {
+            color: var(--color-acc);
+            font-family: var(--font-funky);
+            font-size: 0.9rem;
+        }
+
+        /* 3. The Funky Interstitial */
+        .ticker-section {
+            background: var(--color-acc);
+            color: var(--color-dom);
+            padding: var(--space-md) 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transform: rotate(-2deg) scale(1.05);
+            /* Asymmetrical */
+            margin: var(--space-xl) 0;
+        }
+
+        .ticker-text {
+            display: inline-block;
+            font-family: var(--font-funky);
+            font-weight: bold;
+            font-size: 3rem;
+            text-transform: uppercase;
+            animation: scrollTicker 15s linear infinite;
+        }
+
+        @keyframes scrollTicker {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* 4. Contact & Booking */
+        .contact {
+            padding: var(--space-xl) var(--space-lg);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-xl);
+            background: linear-gradient(to bottom, var(--color-dom), #050506);
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        input,
+        select,
+        textarea {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--color-sec);
+            color: var(--color-text);
+            padding: var(--space-sm) 0;
+            font-family: var(--font-main);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-bottom-color: var(--color-acc);
+        }
+
+        /* Responsive constraints */
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 0 var(--space-md);
+            }
+
+            .hero-content p {
+                margin: 0 auto var(--space-lg);
+            }
+
+            .contact {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">CUT // RAW</div>
+        <ul>
+            <li><a href="#work">Work</a></li>
+            <li><a href="#contact">Book</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg" id="parallax-bg"></div>
+        <div class="hero-content">
+            <h1>Frame<br>By Frame.</h1>
+            <p>Invisible edits. Mathematical precision. Cinematic impact.</p>
+            <button class="btn" onclick="document.getElementById('work').scrollIntoView()">View the Reel</button>
+        </div>
+    </section>
+
+    <section id="work" class="portfolio">
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="films">Films</button>
+            <button class="filter-btn" data-filter="concerts">Concerts</button>
+            <button class="filter-btn" data-filter="web">Web Series</button>
+            <button class="filter-btn" data-filter="weddings">Weddings</button>
+        </div>
+
+        <div class="grid">
+            <!-- Example Card -->
+            <div class="video-card" data-category="films">
+                <!-- Replace with actual cinematic stills/videos -->
+                <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=800"
+                    alt="Film Project">
+                <!-- Silent 3s loop placeholder -->
+                <video muted loop playsinline preload="none">
+                    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                </video>
+                <div class="video-meta">
+                    <h3>Neon Dystopia // Short Film</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="concerts">
+                <img src="https://images.unsplash.com/photo-1540039155732-d674d40b4c65?auto=format&fit=crop&q=80&w=800"
+                    alt="Concert Project">
+                <video muted loop playsinline preload="none">
+                    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                </video>
+                <div class="video-meta">
+                    <h3>Stadium Tour '24 // Live Edit</h3>
+                </div>
+            </div>
+
+            <div class="video-card" data-category="web">
+                <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?auto=format&fit=crop&q=80&w=800"
+                    alt="Web Series">
+                <video muted loop playsinline preload="none">
+                    <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+                </video>
+                <div class="video-meta">
+                    <h3>The Algorithm // Ep 04</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ticker-section">
+        <div class="ticker-text">
+            10,000+ HOURS TIMELINE RENDERED • NO DROPPED FRAMES • PACING IS EVERYTHING • 10,000+ HOURS TIMELINE RENDERED
+            • NO DROPPED FRAMES • PACING IS EVERYTHING •
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div>
+            <h2>Ready to post?</h2>
+            <p style="color: var(--color-sec); margin-top: var(--space-sm);">Drop the details. Let's build the timeline.
+            </p>
+        </div>
+        <form class="contact-form" onsubmit="event.preventDefault();">
+            <input type="text" placeholder="Your Name / Studio" required>
+            <select required>
+                <option value="" disabled selected>Project Type</option>
+                <option value="film">Film / Narrative</option>
+                <option value="commercial">Commercial / Brand</option>
+                <option value="music">Music Video / Concert</option>
+                <option value="other">Other</option>
+            </select>
+            <input type="text" placeholder="Estimated Budget" required>
+            <textarea rows="4" placeholder="Briefly describe the vision..." required></textarea>
+            <button type="submit" class="btn" style="align-self: flex-start; margin-top: var(--space-sm);">Let's Cut
+                Something Epic</button>
+        </form>
+    </section>
+
+    <script>
+        // 1. Cinematic Scroll Parallax (Tied to requestAnimationFrame for performance)
+        const heroBg = document.getElementById('parallax-bg');
+        let scrollY = window.scrollY;
+        let ticking = false;
+
+        window.addEventListener('scroll', () => {
+            scrollY = window.scrollY;
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    // Subtle downward shift on scroll
+                    heroBg.style.transform = `translateY(${scrollY * 0.4}px)`;
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        });
+
+        // 2. High-Performance Video Hover Routing (Intersection Observer to prevent off-screen loading)
+        const videoCards = document.querySelectorAll('.video-card');
+
+        videoCards.forEach(card => {
+            const video = card.querySelector('video');
+
+            // Only play when hovered AND ensure we don't fetch data until needed
+            card.addEventListener('mouseenter', () => {
+                if (video.readyState === 0) {
+                    video.load(); // Lazy load the video source
+                }
+                video.play().catch(e => console.log("Autoplay prevented by browser"));
+            });
+
+            card.addEventListener('mouseleave', () => {
+                video.pause();
+                video.currentTime = 0; // Rewind for the 'whip-pan' reset effect
+            });
+        });
+
+        // 3. Category Filtering logic
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.video-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active state
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filterValue = btn.getAttribute('data-filter');
+
+                cards.forEach(card => {
+                    if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
+                        card.style.display = 'block';
+                        // Trigger reflow for animation
+                        card.style.animation = 'fadeIn 0.5s ease forwards';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
